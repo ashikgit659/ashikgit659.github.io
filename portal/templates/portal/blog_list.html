@@ -1,0 +1,129 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Articles &amp; Logs | Ashikur Rahman{% endblock %}
+
+{% block content %}
+<style>
+    .blog-header {
+        text-align: center;
+        padding: 8rem 2rem 3rem 2rem;
+        background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.05) 0%, rgba(var(--accent-rgb), 0.01) 100%);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .blog-title {
+        font-size: 2.8rem;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        margin-bottom: 0.5rem;
+        color: var(--text-main);
+    }
+
+    .blog-subtitle {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .blog-grid {
+        max-width: 1200px;
+        margin: 4rem auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2rem;
+        padding: 0 1.5rem;
+    }
+
+    .blog-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: border-color 0.4s, transform 0.4s;
+    }
+
+    .blog-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-4px);
+    }
+
+    .blog-card-body {
+        padding: 2.2rem;
+    }
+
+    .blog-card-meta {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-bottom: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    .blog-card-title {
+        font-size: 1.35rem;
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.5px;
+        line-height: 1.3;
+        color: var(--text-main);
+    }
+
+    .blog-card-desc {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.7;
+    }
+
+    .btn-card {
+        text-decoration: none;
+        color: var(--text-main);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: gap 0.3s, color 0.3s;
+    }
+
+    .blog-card:hover .btn-card {
+        color: var(--accent);
+    }
+
+    .btn-card:hover {
+        gap: 0.8rem;
+    }
+</style>
+
+<div class="blog-header">
+    <h1 class="blog-title">Articles &amp; Logs</h1>
+    <p class="blog-subtitle">Developer diaries, architectural case studies, and machine learning research notes.</p>
+</div>
+
+<div class="blog-grid">
+    {% for post in posts %}
+        <div class="blog-card">
+            <div class="blog-card-body">
+                <div class="blog-card-meta">
+                    <span>📅 {{ post.created_at|date:"M d, Y" }}</span> &bull; <span>⏱️ {{ post.read_time }} min read</span>
+                </div>
+                <h3 class="blog-card-title">{{ post.title }}</h3>
+                <p class="blog-card-desc">{{ post.summary }}</p>
+                <a href="{% url 'blog_detail' post.slug %}" class="btn-card">
+                    Read Article <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <div style="grid-column: 1/-1; text-align:center; padding: 4rem; color:var(--text-muted)">
+            <p>No blog posts published yet.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

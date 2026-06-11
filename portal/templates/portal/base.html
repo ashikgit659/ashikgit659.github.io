@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ashikur Rahman — Software Engineer & Frontend Developer. Building clean, user-friendly web experiences.">
+    <title>{% block title %}Ashikur Rahman — Software Engineer | Frontend Developer{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◆</text></svg>">
+
+    <!-- Google Fonts: Space Grotesk & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Lenis Smooth Scrolling Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+
+    <!-- Global CSS Variables & Stylesheet -->
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            /* Cyberpunk Dark Mode Palette (Default) */
+            --bg-gradient: linear-gradient(135deg, #050505 0%, #0a0a0a 50%, #020202 100%);
+            --bg: #0a0a0a;
+            --bg-card: #111111;
+            --bg-hover: #161616;
+            --text-main: #f5f5f5;
+            --text-muted: #777777;
+            --accent: #00ff9d;
+            --accent-rgb: 0, 255, 157;
+            --border: #1e1e1e;
+            --border-hover: #3a3a3a;
+            --glow: rgba(0, 255, 157, 0.08);
+            --header-bg: rgba(10, 10, 10, 0.85);
+            --card-border: #1e1e1e;
+            --primary: #00ff9d;
+            --primary-hover: #33ffb1;
+            --accent-muted: rgba(0, 255, 157, 0.1);
+            --danger: #ef4444;
+            --shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+            --glass-card: rgba(17, 17, 17, 0.65);
+            --blur: 24px;
+        }
+
+        [data-theme="light"] {
+            /* Sleek High-Tech Light Mode Palette */
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
+            --bg: #f8fafc;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-hover: rgba(255, 255, 255, 0.95);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #00a86b;
+            --accent-rgb: 0, 168, 107;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --glow: rgba(0, 168, 107, 0.08);
+            --header-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(0, 0, 0, 0.06);
+            --primary: #00a86b;
+            --primary-hover: #008f5a;
+            --accent-muted: rgba(0, 168, 107, 0.1);
+            --danger: #ef4444;
+            --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.04);
+            --glass-card: rgba(255, 255, 255, 0.5);
+            --blur: 15px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* ── CANVAS PARTICLES / WEBGL ── */
+        #webgl-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            /* opacity: 1.0; 3D scene handles its own opacity */
+        }
+
+        /* ── MOUSE CURSOR TRACKING ── */
+        .cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+        }
+
+        .cursor-ring {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(var(--accent-rgb), 0.4);
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: left 0.1s ease-out, top 0.1s ease-out, width 0.3s, height 0.3s, border-color 0.3s;
+        }
+
+        /* Nav Hover cursor expansion */
+        body:has(a:hover) .cursor-ring,
+        body:has(button:hover) .cursor-ring,
+        body:has(input:hover) .cursor-ring {
+            width: 48px;
+            height: 48px;
+            border-color: rgba(var(--accent-rgb), 0.8);
+        }
+
+        /* Hide default cursor on desktops that support hover hover features */
+        @media (hover: hover) and (pointer: fine) {
+            body {
+                cursor: none;
+            }
+            a, button, input, textarea, select {
+                cursor: none;
+            }
+        }
+
+        /* ── GLASS NAVIGATION ── */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 500;
+            padding: 1.2rem 3rem;
+            display: flex;
+            justify-content: center;
+            background: transparent;
+            border-bottom: 1px solid transparent;
+            transition: background 0.5s, border-color 0.5s, padding 0.4s;
+        }
+
+        header.scrolled {
+            background: var(--header-bg);
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border-bottom: 1px solid var(--border);
+            padding: 0.85rem 3rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            position: relative;
+            color: var(--text-main);
+        }
+
+        .nav-logo span {
+            color: var(--accent);
+            opacity: 0.8;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2.2rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            font-weight: 500;
+            padding-bottom: 4px;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .nav-link:hover {
+            color: var(--text-main);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .btn-nav-action {
+            background: var(--accent-muted);
+            color: var(--accent) !important;
+            border: 1px solid rgba(var(--accent-rgb), 0.3);
+            border-radius: 4px;
+            padding: 0.4rem 1rem !important;
+            font-weight: 600;
+        }
+
+        .btn-nav-action:hover {
+            background: var(--accent);
+            color: #000000 !important;
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .nav-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            position: relative;
+        }
+
+        .status-dot::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+            animation: ping 2s ease-out infinite;
+        }
+
+        @keyframes ping {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        .theme-toggle-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        /* ── MAIN CONTENT ── */
+        main {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── ALERTS / MESSAGES ── */
+        .alert-container {
+            position: fixed;
+            top: 5.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .alert-card {
+            padding: 1rem 1.5rem;
+            border-radius: 4px;
+            background: var(--bg-card);
+            border: 1px solid var(--accent);
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+            backdrop-filter: blur(10px);
+        }
+
+        .alert-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            margin-left: 1rem;
+            line-height: 1;
+        }
+
+        .alert-close:hover {
+            color: var(--accent);
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ── FUTURISTIC FOOTER ── */
+        footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 4rem 3rem 2.5rem 3rem;
+            margin-top: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 4rem;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .footer-col h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            text-transform: uppercase;
+        }
+
+        .footer-col p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.8;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            transition: all 0.3s;
+            position: relative;
+            padding-left: 0;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+            padding-left: 6px;
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 2rem auto 0 auto;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .footer-bottom a {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .footer-bottom a:hover {
+            text-decoration: underline;
+        }
+
+        /* ── HAMBURGER MENU ── */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 4px;
+            z-index: 601;
+            background: none;
+            border: none;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 22px;
+            height: 1.5px;
+            background: var(--text-main);
+            transition: transform 0.3s, opacity 0.3s;
+        }
+
+        .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+        /* ── MOBILE MENU DRAWER ── */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 600;
+            background: var(--bg);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .mobile-menu.open {
+            opacity: 0.98;
+            pointer-events: all;
+        }
+
+        .mobile-menu a {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: color 0.3s, transform 0.3s;
+            display: inline-block;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--accent);
+            transform: translateX(6px);
+        }
+
+        .mobile-menu .mobile-status {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        /* ── RESPONSIVE GRID OVERRIDES ── */
+        @media (max-width: 900px) {
+            header { padding: 1.2rem 1.5rem; }
+            header.scrolled { padding: 0.85rem 1.5rem; }
+            .nav-links, .nav-status { display: none; }
+            .hamburger { display: flex; }
+            .mobile-menu { display: flex; }
+            .cursor, .cursor-ring { display: none; }
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 2.5rem;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <!-- 3D Background WebGL -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Custom Cursor Trails -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="{% url 'home' %}#about" onclick="closeMenu()">About</a>
+        <a href="{% url 'home' %}#skills" onclick="closeMenu()">Expertise</a>
+        <a href="{% url 'home' %}#products" onclick="closeMenu()">Work</a>
+        <a href="{% url 'home' %}#experience" onclick="closeMenu()">Experience</a>
+        <a href="{% url 'blog_list' %}" onclick="closeMenu()">Blogs</a>
+        <a href="{% url 'home' %}#contact" onclick="closeMenu()">Contact</a>
+        <div class="mobile-status">
+            <div class="status-dot"></div> Open to opportunities
+        </div>
+    </div>
+
+    <!-- Glassmorphic Header -->
+    <header id="mainNav">
+        <div class="nav-container">
+            <a href="{% url 'home' %}" class="nav-logo">
+                ashik<span>.dev</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}#about" class="nav-link">About</a></li>
+                <li><a href="{% url 'home' %}#skills" class="nav-link">Expertise</a></li>
+                <li><a href="{% url 'home' %}#products" class="nav-link">Work</a></li>
+                <li><a href="{% url 'home' %}#experience" class="nav-link">Experience</a></li>
+                <li><a href="{% url 'blog_list' %}" class="nav-link">Blogs</a></li>
+                <li><a href="{% url 'home' %}#contact" class="nav-link btn-nav-action">Contact</a></li>
+                <li>
+                    <button class="theme-toggle-btn" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme">
+                        🌙
+                    </button>
+                </li>
+            </ul>
+
+            <div style="display:flex; align-items:center; gap:1.2rem;">
+                <div class="nav-status">
+                    <div class="status-dot"></div> Open to opportunities
+                </div>
+
+                <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Toggle menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Success Messages -->
+    {% if messages %}
+    <div class="alert-container">
+        {% for message in messages %}
+        <div class="alert-card">
+            <span>✨ {{ message }}</span>
+            <button class="alert-close" onclick="this.parentElement.style.display='none';">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Views -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Futuristic Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h3 style="color:var(--accent)">ashik.dev</h3>
+                <p style="margin-top:1rem; max-width:320px;">
+                    Software Engineer &amp; Frontend Developer specializing in building clean, component-driven educational frameworks, portal applications, and exploring deep learning computer vision architectures.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h3>Projects</h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'home' %}#products">Noor</a></li>
+                    <li><a href="{% url 'home' %}#products">ScreenCap-Studio</a></li>
+                    <li><a href="{% url 'home' %}#products">PlayStream</a></li>
+                    <li><a href="{% url 'home' %}#products">Table_Gen</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Expertise</h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'home' %}#skills">Frontend Dev</a></li>
+                    <li><a href="{% url 'home' %}#skills">API Integration</a></li>
+                    <li><a href="{% url 'home' %}#skills">Machine Learning</a></li>
+                    <li><a href="{% url 'home' %}#skills">Data Analysis</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Contact</h3>
+                <p style="margin-bottom:0.5rem;"><i class="fas fa-map-marker-alt" style="color:var(--accent)"></i> Dhanmondi, Dhaka, Bangladesh</p>
+                <p style="margin-bottom:0.5rem;"><i class="fas fa-phone-alt" style="color:var(--accent)"></i> +880 1730 920681</p>
+                <p><i class="fas fa-envelope" style="color:var(--accent)"></i> ashikurevo659@gmail.com</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Ashikur Rahman. Crafted with precision.</p>
+            <p>Django Portal: <a href="{% url 'admin:index' %}">Manage Data Portal</a></p>
+        </div>
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // ── LENIS SMOOTH SCROLL ──
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true
+        });
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // ── THREE.JS WEBGL BACKGROUND ──
+        const webglCanvas = document.getElementById('webgl-canvas');
+        if (webglCanvas && window.THREE) {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            
+            const renderer = new THREE.WebGLRenderer({ canvas: webglCanvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Create a futuristic icosahedron wireframe
+            const geometry = new THREE.IcosahedronGeometry(12, 1);
+            
+            // Get initial accent color
+            const getAccentColor = () => {
+                const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+                return new THREE.Color(accent);
+            };
+
+            const material = new THREE.MeshBasicMaterial({ 
+                color: getAccentColor(), 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.15
+            });
+
+            const sphere = new THREE.Mesh(geometry, material);
+            scene.add(sphere);
+
+            // Add some subtle points at the vertices
+            const pointsMaterial = new THREE.PointsMaterial({
+                color: getAccentColor(),
+                size: 0.2,
+                transparent: true,
+                opacity: 0.4
+            });
+            const points = new THREE.Points(geometry, pointsMaterial);
+            scene.add(points);
+
+            camera.position.z = 30;
+
+            // Mouse interaction variables
+            let targetX = 0;
+            let targetY = 0;
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                targetX = (event.clientX - windowHalfX) * 0.001;
+                targetY = (event.clientY - windowHalfY) * 0.001;
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // Listen for theme changes to update color
+            const observer = new MutationObserver(() => {
+                const newColor = getAccentColor();
+                material.color = newColor;
+                pointsMaterial.color = newColor;
+            });
+            observer.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+
+            // Animation Loop
+            function animate() {
+                requestAnimationFrame(animate);
+
+                // Slowly rotate
+                sphere.rotation.y += 0.002;
+                sphere.rotation.x += 0.001;
+                
+                points.rotation.y += 0.002;
+                points.rotation.x += 0.001;
+
+                // Mouse interaction parallax
+                sphere.rotation.y += 0.05 * (targetX - sphere.rotation.y);
+                sphere.rotation.x += 0.05 * (targetY - sphere.rotation.x);
+                
+                points.rotation.y += 0.05 * (targetX - points.rotation.y);
+                points.rotation.x += 0.05 * (targetY - points.rotation.x);
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // ── CURSOR TRAIL ENGINE ──
+        const cursor = document.getElementById('cursor');
+        const ring = document.getElementById('cursorRing');
+        let mx = 0, my = 0, rx = 0, ry = 0;
+
+        document.addEventListener('mousemove', e => {
+            mx = e.clientX;
+            my = e.clientY;
+        });
+
+        function animCursor() {
+            cursor.style.left = mx + 'px';
+            cursor.style.top = my + 'px';
+            rx += (mx - rx) * 0.12;
+            ry += (my - ry) * 0.12;
+            ring.style.left = rx + 'px';
+            ring.style.top = ry + 'px';
+            requestAnimationFrame(animCursor);
+        }
+        animCursor();
+
+        // ── HAMBURGER TRIGGER ──
+        function toggleMenu() {
+            const m = document.getElementById('mobileMenu');
+            const b = document.getElementById('hamburger');
+            m.classList.toggle('open');
+            b.classList.toggle('open');
+            document.body.style.overflow = m.classList.contains('open') ? 'hidden' : '';
+        }
+
+        function closeMenu() {
+            document.getElementById('mobileMenu').classList.remove('open');
+            document.getElementById('hamburger').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeMenu();
+        });
+
+        // ── THEME SWITCHER ──
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const getPreferredTheme = () => {
+            const savedTheme = localStorage.getItem('ashik-theme');
+            if (savedTheme) return savedTheme;
+            return 'dark'; // Cyberpunk dark by default
+        };
+
+        const setTheme = (theme) => {
+            document.body.setAttribute('data-theme', theme);
+            localStorage.setItem('ashik-theme', theme);
+            themeToggleBtn.innerHTML = theme === 'dark' ? '☀️' : '🌙';
+        };
+
+        setTheme(getPreferredTheme());
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+
+        // ── SCROLLED HEADER TRANSITION ──
+        const navBar = document.getElementById('mainNav');
+        lenis.on('scroll', ({ scroll }) => {
+            navBar.classList.toggle('scrolled', scroll > 60);
+        });
+    </script>
+</body>
+
+</html>

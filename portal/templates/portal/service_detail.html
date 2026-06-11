@@ -1,0 +1,210 @@
+{% extends "portal/base.html" %}
+
+{% block title %}{{ service.title }} | Ashikur Rahman{% endblock %}
+
+{% block content %}
+<style>
+    .detail-header {
+        background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.06) 0%, rgba(var(--accent-rgb), 0.01) 100%);
+        border-bottom: 1px solid var(--border);
+        padding: 8rem 2rem 4rem 2rem;
+        text-align: center;
+    }
+
+    .detail-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--accent-muted);
+        border: 1px solid rgba(var(--accent-rgb), 0.2);
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: var(--accent);
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow);
+    }
+
+    .detail-title {
+        font-size: 2.8rem;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        margin-bottom: 0.5rem;
+        color: var(--text-main);
+    }
+
+    .detail-summary {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .detail-body-container {
+        max-width: 1200px;
+        margin: 3rem auto;
+        padding: 0 1.5rem;
+        display: grid;
+        grid-template-columns: 8fr 4fr;
+        gap: 3rem;
+    }
+
+    .detail-article {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 3rem;
+        box-shadow: var(--shadow);
+    }
+
+    .detail-article h3 {
+        font-size: 1.5rem;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        letter-spacing: -0.5px;
+        color: var(--text-main);
+    }
+
+    .detail-article h3:first-of-type {
+        margin-top: 0;
+    }
+
+    .detail-article p {
+        font-size: 0.98rem;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+        line-height: 1.8;
+        white-space: pre-line;
+    }
+
+    .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .sidebar-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 2rem;
+        box-shadow: var(--shadow);
+    }
+
+    .sidebar-card h4 {
+        font-size: 1rem;
+        margin-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.5rem;
+        color: var(--text-main);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    .sidebar-links {
+        list-style: none;
+    }
+
+    .sidebar-links li {
+        margin-bottom: 0.85rem;
+    }
+
+    .sidebar-links a {
+        text-decoration: none;
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s;
+    }
+
+    .sidebar-links a i {
+        color: var(--accent);
+        width: 16px;
+        text-align: center;
+    }
+
+    .sidebar-links a:hover {
+        color: var(--accent);
+        transform: translateX(4px);
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 1.5rem;
+        transition: color 0.3s;
+    }
+
+    .btn-back:hover {
+        color: var(--accent);
+    }
+
+    @media (max-width: 768px) {
+        .detail-body-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<!-- Service Detail Header -->
+<div class="detail-header">
+    <div class="detail-icon">
+        <i class="{{ service.icon_class }}"></i>
+    </div>
+    <h1 class="detail-title">{{ service.title }}</h1>
+    <p class="detail-summary">{{ service.summary }}</p>
+</div>
+
+<!-- Service Detail Body -->
+<div class="detail-body-container">
+    <div>
+        <a href="{% url 'home' %}#skills" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Back to Expertise
+        </a>
+        
+        <article class="detail-article">
+            <h3>Service Scope</h3>
+            <p>{{ service.description }}</p>
+            
+            <h3>Our Methodology</h3>
+            <p>We believe in clean code architectures and thorough validation at each stage. Beginning with schema and routing wireframes, we construct fully unit-tested controllers, establish secure data serialization models, and bind everything with responsive user interfaces built on component state patterns.</p>
+        </article>
+    </div>
+    
+    <!-- Sidebar links for other services -->
+    <div class="sidebar">
+        <div class="sidebar-card">
+            <h4>Other Expertise</h4>
+            <ul class="sidebar-links">
+                {% for item in other_services %}
+                    <li>
+                        <a href="{% url 'service_detail' item.slug %}">
+                            <i class="{{ item.icon_class }}"></i> {{ item.title }}
+                        </a>
+                    </li>
+                {% empty %}
+                    <li style="color:var(--text-muted); font-size:0.85rem;">No other services.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        <div class="sidebar-card" style="border-color: rgba(var(--accent-rgb), 0.3); background: radial-gradient(circle at 100% 100%, var(--glow), transparent 80%);">
+            <h4>Interested?</h4>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.7;">Let us know what your project parameters are, and we'll draft a clean technical strategy.</p>
+            <a href="{% url 'home' %}#contact" class="btn-back" style="color:var(--accent); margin:0;">
+                Initiate Project <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

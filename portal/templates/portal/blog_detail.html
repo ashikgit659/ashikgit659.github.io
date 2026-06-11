@@ -1,0 +1,160 @@
+{% extends "portal/base.html" %}
+
+{% block title %}{{ post.title }} | Ashikur Rahman{% endblock %}
+
+{% block content %}
+<style>
+    .article-header {
+        max-width: 800px;
+        margin: 8rem auto 2rem auto;
+        padding: 0 1.5rem;
+        text-align: center;
+    }
+
+    .article-meta {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    .article-title {
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+        color: var(--text-main);
+    }
+
+    .article-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+    }
+
+    .article-body {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 3rem;
+        box-shadow: var(--shadow);
+        font-size: 1.05rem;
+        line-height: 1.9;
+    }
+
+    .article-body p {
+        color: var(--text-muted);
+        margin-bottom: 1.75rem;
+        white-space: pre-line;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 2rem;
+        transition: color 0.3s;
+    }
+
+    .btn-back:hover {
+        color: var(--accent);
+    }
+
+    /* Recommendations section */
+    .recommendations {
+        max-width: 800px;
+        margin: 6rem auto 4rem auto;
+        padding: 0 1.5rem;
+    }
+
+    .recommendations h4 {
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.5rem;
+        color: var(--text-main);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    .rec-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .rec-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        text-decoration: none;
+        color: var(--text-main);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: border-color 0.4s, transform 0.4s;
+    }
+
+    .rec-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+    }
+
+    .rec-card h5 {
+        font-size: 0.98rem;
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .rec-card span {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+</style>
+
+<div class="article-header">
+    <div class="article-meta">
+        <span>📅 Published {{ post.created_at|date:"F d, Y" }}</span> &bull; <span>⏱️ {{ post.read_time }} min read</span>
+    </div>
+    <h1 class="article-title">{{ post.title }}</h1>
+</div>
+
+<div class="article-container">
+    <a href="{% url 'blog_list' %}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Back to Articles
+    </a>
+    
+    <article class="article-body">
+        <p>{{ post.content }}</p>
+    </article>
+</div>
+
+<!-- Recommendations section -->
+<div class="recommendations">
+    <h4>More Insights</h4>
+    <div class="rec-grid">
+        {% for item in other_posts %}
+            <a href="{% url 'blog_detail' item.slug %}" class="rec-card">
+                <h5>{{ item.title }}</h5>
+                <span>📅 {{ item.created_at|date:"M d, Y" }}</span>
+            </a>
+        {% empty %}
+            <p style="color:var(--text-muted); font-size:0.9rem;">No other articles available.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
